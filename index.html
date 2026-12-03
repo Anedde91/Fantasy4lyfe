@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>EM-manager 2026 - Fantasy4lyfe</title>
 <style>
-:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#ddd;--card:#f6f6f4;--acc:#1a1a1a;--acct:#fff}
+:root{color-scheme:light dark;--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#ddd;--card:#f6f6f4;--acc:#1a1a1a;--acct:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#17181a;--fg:#eee;--mut:#999;--line:#333;--card:#222426;--acc:#eee;--acct:#17181a}}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
 h1{font-size:20px;margin:0 0 4px}
@@ -18,7 +19,7 @@ table{border-collapse:collapse;width:100%;table-layout:auto}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
 th{background:var(--card);font-size:13px}
 td.n{font-weight:600}
-td.p{color:var(--fg)}
+td.p{color:var(--fg);background:var(--bg)}
 td.cap{font-weight:700}
 #msg{margin:12px 0;color:var(--mut);font-size:13px}
 @media (max-width:600px){
