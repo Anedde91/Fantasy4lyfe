@@ -26,16 +26,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 td.cap{font-weight:700}
 #msg{margin:12px 0;color:var(--mut);font-size:13px}
 @media (max-width:600px){
-  body{padding:10px;font-size:13px}
+  body{padding:6px;font-size:13px}
   h1{font-size:18px;line-height:1.2;margin-bottom:5px}
   p.s{font-size:12px;line-height:1.3;margin-bottom:10px}
   .tabs{gap:5px;margin-bottom:9px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
   .tabs button{flex:0 0 auto;padding:7px 10px;font-size:13px;min-height:34px}
-  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;border-radius:8px}
-  table{min-width:0;width:100%;table-layout:auto}
-  th,td{padding:5px 3px;font-size:10px;white-space:normal;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual;vertical-align:middle}
+  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0;border-radius:8px}
+  table{min-width:0;width:100%;table-layout:fixed}
+  th,td{padding:4px 1px;font-size:10px;white-space:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual;vertical-align:middle}
   th{font-size:9px;line-height:1.15;white-space:nowrap}
-  th:first-child,td.n{width:1%;white-space:nowrap;overflow-wrap:normal;line-height:1.15}
+  th:first-child,td.n{width:13%;white-space:nowrap;overflow-wrap:normal;line-height:1.15;padding-left:4px}
   td.p{line-height:1.15;text-align:center}
   td.cap{font-weight:800}
 }
@@ -98,19 +98,23 @@ function textOn(hex){
 }
 const VOW=/[aeiouyæøåäöüéèêáàíóúëïâîôû]/i;
 function syl(w){
-  let out=w[0];
-  for(let i=1;i<w.length;i++){
-    const p=w[i-1],c=w[i],nx=w[i+1];
-    let brk=false;
-    if(i>=2&&i<=w.length-3&&nx){
-      if(VOW.test(p)&&!VOW.test(c)&&VOW.test(nx)) brk=true;
-      else if(i>=3&&VOW.test(w[i-2])&&!VOW.test(p)&&!VOW.test(c)&&VOW.test(nx)){
-        if(!/^(ch|sh|ck|ng|th|ph|sc|zh)$/i.test(p+c)&&!/sch$/i.test(w.slice(i-2,i+1))) brk=true;
+  const n=w.length, brk=new Set();
+  let i=0;
+  while(i<n){
+    if(VOW.test(w[i])){
+      let j=i+1; while(j<n&&VOW.test(w[j])) j++;
+      let k=j; while(k<n&&!VOW.test(w[k])) k++;
+      if(k<n){
+        const len=k-j; let pos;
+        if(len===1) pos=j;
+        else if(len===2) pos=/^(ch|sh|ck|ng|th|ph)$/i.test(w.slice(j,k))?j:j+1;
+        else pos=j+1;
+        if(pos>=2&&pos<=n-(len===1?3:2)) brk.add(pos);
       }
-    }
-    out+=(brk?"\u00AD":"")+c;
+      i=k;
+    } else i++;
   }
-  return out;
+  return Array.from(w).map((c,x)=>(brk.has(x)?"\u00AD":"")+c).join("");
 }
 function fill(td,n,cap){
   td.textContent="";
