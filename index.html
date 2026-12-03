@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="no"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EM-manager 2026 - Fantasy4lyfe</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#ddd;--card:#f6f6f4;--acc:#1a1a1a;--acct:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#eee;--mut:#999;--line:#333;--card:#222426;--acc:#eee;--acct:#17181a}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#eee;--mut:#999;--line:#333;--card:#222426;--acc:#eee;--acct:#17181a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+p.s{margin:0 0 14px;color:var(--mut);font-size:13px}
+button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px;font:inherit;cursor:pointer}
+button.on,button.pri{background:var(--acc);color:var(--acct);border-color:var(--acc)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;min-width:760px;width:100%}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+th{background:var(--card);font-size:13px}
+td.n{font-weight:600}
+td.p{color:#111}
+td.cap{font-weight:700}
+td.e{padding:3px;background:var(--card)}
+td.e input{width:130px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+td.e button{padding:2px 7px;margin-left:3px}
+th input{font:inherit;font-weight:600;width:100px;padding:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+.hin{width:100%;box-sizing:border-box;font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+#msg{margin:10px 0;color:var(--mut);font-size:13px;min-height:18px}
+</style>
+<style>artifact-sync,artifact-local{display:contents}</style></head>
+<body>
+<h1 id="ttl">EM-manager 2026 - Fantasy4lyfe</h1>
+<p class="s" id="info">Samme farge = flere har valgt samme spiller. Fet skrift med ★ = kaptein.</p>
+<div class="row" id="tabs"></div>
+<div class="row" id="bar"></div>
+<div class="wrap"><table id="t"></table></div>
+<div id="msg"></div>
+<script type="application/json" id="data">[{"name":"Runde 1","rows":{"Anette/Besudlede Fladfisk":["Hallgrimsson (ISL)","Gidsel (DK)","O. Magnusson (ISL)*","J. Smarason (ISL)","E. Jakobsen (DK)","O. Thorkelsson (ISL)","J. Fischer (GER)"],"Connie/Prægtige Cheerleaders":["Nielsen (DK)","Gidsel (DK)*","Pytlick (DK)","Klarica (KRO)","Mertens (GER)","D. Mandic (KRO)","Golla (GER)"],"Chris/Gakkede Ingeniører":["Nielsen (DK)","Gidsel (DK)","Pytlick (DK)","G. Kristjansson (ISL)","Zerbe (GER)","D. Mandic (KRO)","Rauzan (KRO)"],"Camilla/Øldrukne Hillbillys":["M. Mandic (KRO)","Gidsel (DK)*","Pytlick (DK)","Klarica (KRO)","E. Jakobsen (DK)","O. Thorkelsson (ISL)","Rauzan (KRO)"],"Erlinda/Ustoppelige Hestepiger":["Hallgrimsson (ISL)","Gidsel (DK)*","Pytlick (DK)","G. Kristjansson (ISL)","Zerbe (GER)","Rikhardsson (ISL)","Golla (GER)"],"Maja/Syrlige Drønnerter":["Wolff (GER)","Gidsel (DK)*","Uscins (GER)","Klarica (KRO)","Zerbe (GER)","O. Thorkelsson (ISL)","Golla (GER)"],"Tina/Åndløse Soldater":["","","","","","",""],"Eline/Herkuliske Dinosaurer":["","","","","","",""]}}]</script>
+<script>
+const POS=["Mål","Bag","Bag","Bag","Fløj","Fløj","Streg"];
+const PAL=["#f6b26b","#93c47d","#ffe599","#76d7ea","#c39bd3","#f1948a","#aab7b8","#f8c8dc","#85c1e9","#d7bde2","#a3e4d7","#f9e79f"];
+let ROUNDS=JSON.parse(document.getElementById("data").textContent);
+let cur=ROUNDS.length-1,edit=false,owner=false,delArm=false;
+const $=id=>document.getElementById(id);
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+let TITLE=$("ttl").textContent,INFO=$("info").textContent;const T0=TITLE,I0=INFO;
+function setHead(id,val,set){const e=$(id);e.textContent="";if(edit){const i=el("input");i.className="hin";i.value=val;i.oninput=()=>set(i.value);e.appendChild(i)}else e.textContent=val}
+function msg(s){$("msg").textContent=s||""}
+function btn(label,fn,cls){const b=el("button",label,cls);b.onclick=fn;return b}
+function render(){
+  setHead("ttl",TITLE,v=>{TITLE=v});setHead("info",INFO,v=>{INFO=v});
+  const tabs=$("tabs");tabs.textContent="";
+  ROUNDS.forEach((r,i)=>tabs.appendChild(btn(r.name||"Runde",()=>{cur=i;delArm=false;render()},i===cur?"on":"")));
+  const bar=$("bar");bar.textContent="";
+  if(owner){
+    if(!edit)bar.appendChild(btn("Rediger",()=>{edit=true;render()}));
+    else{
+      bar.appendChild(btn("Lagre",save,"pri"));
+      bar.appendChild(btn("Ny runde",newRound));
+      bar.appendChild(btn("Ny deltaker",newTeam));
+      bar.appendChild(btn(delArm?"Trykk igjen for å slette":"Slett runde",()=>{if(!delArm){delArm=true;render();return}
+        ROUNDS.splice(cur,1);cur=Math.max(0,ROUNDS.length-1);delArm=false;render()}));
+      bar.appendChild(btn("Avbryt",()=>{ROUNDS=JSON.parse($("data").textContent);TITLE=T0;INFO=I0;cur=Math.min(cur,ROUNDS.length-1);edit=false;render()}));
+    }
+  }
+  const t=$("t");t.textContent="";
+  const R=ROUNDS[cur];if(!R)return;
+  const cnt={};
+  Object.values(R.rows).forEach(a=>new Set(a.map(x=>x.replace("*","").trim()).filter(Boolean)).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+  const col={};let k=0;Object.keys(cnt).filter(n=>cnt[n]>1).forEach(n=>col[n]=PAL[k++%PAL.length]);
+  const hr=t.insertRow(),h0=el("th");
+  if(edit){const i=el("input");i.value=R.name;i.oninput=()=>{R.name=i.value};h0.appendChild(i)}else h0.textContent=R.name;
+  hr.appendChild(h0);POS.forEach(p=>hr.appendChild(el("th",p)));
+  Object.keys(R.rows).forEach((who0,ri)=>{
+    const arr=R.rows[who0],arrOf=()=>R.rows[Object.keys(R.rows)[ri]];
+    const tr=t.insertRow(),nt=el("td",null,"n");
+    if(edit){const ni=el("input");ni.value=who0;ni.onchange=()=>renameTeam(ri,ni.value);nt.appendChild(ni)}else nt.textContent=who0;
+    tr.appendChild(nt);
+    arr.forEach((x,i)=>{
+      const cap=x.endsWith("*"),n=x.replace("*","");
+      const td=tr.insertCell();
+      if(edit){
+        td.className="e";
+        const inp=el("input");inp.value=n;
+        inp.oninput=()=>{const a=arrOf(),c=a[i].endsWith("*");a[i]=inp.value+(c&&inp.value?"*":"")};
+        const s=btn("★",()=>{const a=arrOf(),v=a[i].replace("*","");a[i]=v+(a[i].endsWith("*")?"":"*");render()},cap?"on":"");
+        td.appendChild(inp);td.appendChild(s);
+      }else{
+        td.className="p"+(cap?" cap":"");
+        if(col[n.trim()])td.style.background=col[n.trim()];
+        td.textContent=n+(cap&&n?" ★":"");
+      }
+    });
+  });
+}
+function renameTeam(ri,v){
+  v=v.trim();const old=Object.keys(ROUNDS[cur].rows)[ri];
+  if(!v||v===old||ROUNDS.some(r=>Object.prototype.hasOwnProperty.call(r.rows,v))){msg(v&&v!==old?"Navnet er allerede i bruk.":"");render();return}
+  ROUNDS.forEach(r=>{const n={};Object.keys(r.rows).forEach(k=>{n[k===old?v:k]=r.rows[k]});r.rows=n});msg("");
+}
+function newTeam(){
+  let n=Object.keys(ROUNDS[cur].rows).length+1,nm;
+  do{nm="Deltaker "+n++}while(ROUNDS.some(r=>Object.prototype.hasOwnProperty.call(r.rows,nm)));
+  ROUNDS.forEach(r=>{r.rows[nm]=POS.map(()=>"")});render();
+}
+function newRound(){
+  const prev=ROUNDS[cur]||ROUNDS[ROUNDS.length-1],rows={};
+  Object.keys(prev.rows).forEach(w=>rows[w]=POS.map(()=>""));
+  ROUNDS.push({name:"Runde "+(ROUNDS.length+1),rows});cur=ROUNDS.length-1;render();
+}
+async function save(){
+  msg("Lagrer …");
+  try{
+    const art=await claude.use("artifact");
+    if(!art){msg("Lagring er ikke tilgjengelig her.");return}
+    const c=document.documentElement.cloneNode(true);
+    c.querySelector("#data").textContent=JSON.stringify(ROUNDS).replace(/</g,"\\u003c");
+    ["tabs","bar","t","msg"].forEach(id=>c.querySelector("#"+id).textContent="");
+    c.querySelector("#ttl").textContent=TITLE;c.querySelector("#info").textContent=INFO;c.querySelector("title").textContent=TITLE;
+    await art.publish("<!DOCTYPE html>\n"+c.outerHTML);
+  }catch(e){msg("Kunne ikke lagre: "+((e&&e.message)||e))}
+}
+render();
+(async()=>{
+  try{const u=await claude.use("user");if(u&&await u.isOwner()){owner=true;render()}}catch(e){}
+})();
+</script>
+
+
+</body></html>
