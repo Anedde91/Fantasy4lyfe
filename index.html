@@ -123,10 +123,12 @@ function render(){
 async function load(){
   if(CSV_URL.startsWith("LIM_INN")){ $("msg").textContent="Mangler CSV-lenke. Åpne index.html og lim den inn øverst i skriptet."; return }
   try{
-    const res=await fetch(CSV_URL+(CSV_URL.includes("?")?"&":"?")+"t="+Date.now());
+    const res=await fetch(CSV_URL,{cache:"no-store"});
     if(!res.ok) throw new Error("HTTP "+res.status);
-    ROUNDS=build(parseCSV(await res.text()));
-    if(!ROUNDS.length){ $("msg").textContent="Fant ingen runder i regnearket."; return }
+    const txt=(await res.text()).replace(/^﻿/,"");
+    if(/^\s*</.test(txt)){ $("msg").textContent="Lenken gir en nettside, ikke CSV. CSV_URL må slutte på output=csv."; return }
+    ROUNDS=build(parseCSV(txt));
+    if(!ROUNDS.length){ $("msg").textContent="Fant ingen runder. Første linje i dataene: "+txt.split(/\r?\n/)[0].slice(0,80); return }
     let last=0; ROUNDS.forEach((r,i)=>{ if(r.teams.some(([_,p])=>p.some(Boolean))) last=i });
     cur=last; $("msg").textContent=""; render();
   }catch(e){ $("msg").textContent="Kunne ikke hente data: "+e.message }
