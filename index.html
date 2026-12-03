@@ -268,7 +268,7 @@ function applyHL(){
   ["wrap","cards","top"].forEach(id=>$(id).classList.toggle("hl-on",!!HL));
   document.querySelectorAll(".tp").forEach(b=>b.classList.toggle("on",b.dataset.pl===HL));
   const bar=$("hlbar"); bar.textContent="";
-  if(!HL){ bar.textContent="Trykk på en spiller for å se hvem andre som har valgt ham."; return }
+  if(!HL){ bar.textContent="Trykk på en spiller for å se hvem andre som har valgt henne."; return }
   const t=teamsFor(HL);
   const span=document.createElement("span");
   const b=document.createElement("b"); b.textContent=plain(HL);
