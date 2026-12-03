@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%;table-layout:auto}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
 th{background:var(--card);font-size:13px}
 td.n{font-weight:600}
-td.p{color:#111}
+td.p{color:var(--fg)}
 td.cap{font-weight:700}
 #msg{margin:12px 0;color:var(--mut);font-size:13px}
 @media (max-width:600px){
@@ -114,7 +114,7 @@ function render(){
     picks.forEach(x=>{
       const cap=x.endsWith("*"), n=x.replace("*","").trim(), td=tr.insertCell();
       td.className="p"+(cap?" cap":"");
-      if(col[n]) td.style.background=col[n];
+      if(col[n]){ td.style.background=col[n]; td.style.color="#111" }
       td.textContent=n+(cap&&n?" ★":"");
     });
   });
