@@ -17,7 +17,7 @@ p.s{margin:0 0 14px;color:var(--mut);font-size:13px}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;table-layout:auto}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
-td.n{white-space:normal;max-width:12em;min-width:7em}
+th:first-child,td.n{white-space:nowrap;width:1%}
 th{background:var(--card);font-size:13px}
 td.n{font-weight:600}
 td.p{color:var(--fg);background:var(--bg)}
@@ -33,7 +33,7 @@ td.cap{font-weight:700}
   table{min-width:0;width:100%;table-layout:auto}
   th,td{padding:6px 4px;font-size:11px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
   th{font-size:10px;line-height:1.15}
-  th:first-child,td.n{width:20%;min-width:0;max-width:none;line-height:1.15}
+  th:first-child,td.n{width:1%;white-space:nowrap;overflow-wrap:normal;line-height:1.15}
   td.p{line-height:1.15;text-align:center}
   td.cap{font-weight:800}
 }
