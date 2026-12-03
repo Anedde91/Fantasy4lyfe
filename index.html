@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,9 @@ p.s{margin:0 0 14px;color:var(--mut);font-size:13px}
 .tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px;font:inherit;cursor:pointer}
 .tabs button.on{background:var(--acc);color:var(--acct);border-color:var(--acc)}
 .wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;table-layout:auto}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:normal;overflow-wrap:break-word}
+th:first-child,td.n{width:14%}
 th{background:var(--card);font-size:13px}
 td.n{font-weight:600}
 td.p{color:var(--fg);background:var(--bg)}
@@ -30,9 +31,9 @@ td.cap{font-weight:700}
   .tabs button{flex:0 0 auto;padding:7px 10px;font-size:13px;min-height:34px}
   .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;border-radius:8px}
   table{min-width:0;width:100%;table-layout:fixed}
-  th,td{padding:6px 4px;font-size:11px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+  th,td{padding:6px 4px;font-size:11px;white-space:normal;overflow-wrap:break-word;vertical-align:middle}
   th{font-size:10px;line-height:1.15}
-  th:first-child,td.n{width:30%;min-width:0;line-height:1.15}
+  th:first-child,td.n{width:24%;min-width:0;line-height:1.15}
   td.p{line-height:1.15;text-align:center}
   td.cap{font-weight:800}
 }
@@ -114,12 +115,12 @@ function render(){
   const hr=t.insertRow();
   [R.name,...POS].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
   R.teams.forEach(([team,picks])=>{
-    const tr=t.insertRow(), nt=tr.insertCell(); nt.className="n"; nt.textContent=team;
+    const tr=t.insertRow(), nt=tr.insertCell(); nt.className="n"; nt.textContent=team.replace(/\//g,"/\u200B");
     picks.forEach(x=>{
       const cap=x.endsWith("*"), n=x.replace("*","").trim(), td=tr.insertCell();
       td.className="p"+(cap?" cap":"");
       if(col[n]){ td.style.background=col[n]; td.style.color=textOn(col[n]) }
-      td.textContent=n+(cap&&n?" ★":"");
+      td.textContent=n.replace(/([A-ZÆØÅ])\.\s+/g,"$1.\u00A0")+(cap&&n?"\u00A0★":"");
     });
   });
 }
