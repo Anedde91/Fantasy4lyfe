@@ -6,52 +6,82 @@
 <meta name="color-scheme" content="light dark">
 <title>EM-manager 2026 - Fantasy4lyfe</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#ddd;--card:#f6f6f4;--acc:#1a1a1a;--acct:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#17181a;--fg:#eee;--mut:#999;--line:#333;--card:#222426;--acc:#eee;--acct:#17181a}}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
-h1{font-size:20px;margin:0 0 4px}
-p.s{margin:0 0 14px;color:var(--mut);font-size:13px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px;font:inherit;cursor:pointer}
-.tabs button.on{background:var(--acc);color:var(--acct);border-color:var(--acc)}
-.wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;table-layout:auto}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
-th:first-child,td.n{white-space:nowrap;width:1%}
-th{background:var(--card);font-size:13px}
-td.n{font-weight:600}
-td.p{color:var(--fg);background:var(--bg)}
-.cc{white-space:nowrap;overflow-wrap:normal}
+:root{
+  color-scheme:light dark;
+  --bg:#f3f5f8; --surface:#ffffff; --chip:#eef1f5; --fg:#1b2430; --mut:#6a7686; --line:#dde3ea;
+  --acc:#2f5d8a; --acct:#ffffff; --star:#a87b00;
+  --fs:40%; --fl:82%; --bs:42%; --bl:50%; --step:4%;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10141a; --surface:#171c24; --chip:#212833; --fg:#e8ecf1; --mut:#8c97a6; --line:#273040;
+    --acc:#7fa6cf; --acct:#10141a; --star:#e2bb55;
+    --fs:28%; --fl:22%; --bs:42%; --bl:60%; --step:3%;
+  }
+}
+*{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 20px 40px;font-variant-numeric:tabular-nums}
+header{max-width:1200px;margin:0 auto 18px}
+h1{font-size:clamp(20px,4.6vw,28px);line-height:1.15;letter-spacing:-.02em;font-weight:750;margin:0 0 6px}
+p.s{margin:0;color:var(--mut);font-size:14px;max-width:60ch}
+main{max-width:1200px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--mut);padding:7px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s}
+.tabs button:hover{color:var(--fg)}
+.tabs button.on{background:var(--acc);color:var(--acct);border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px}
+table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:auto}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding:8px 6px;white-space:nowrap}
+th:first-child{text-align:left;padding-left:10px}
+td{padding:0;vertical-align:middle}
+td.n{font-weight:650;white-space:nowrap;padding:0 14px 0 10px;width:1%}
+td.p{
+  text-align:center;padding:9px 8px;border-radius:8px;border-left:3px solid transparent;
+  background:var(--chip);white-space:nowrap;line-height:1.2
+}
+td.p.s{
+  background:hsl(var(--h) var(--fs) calc(var(--fl) + var(--v) * var(--step)));
+  border-left-color:hsl(var(--h) var(--bs) var(--bl));
+}
 td.cap{font-weight:700}
-#msg{margin:12px 0;color:var(--mut);font-size:13px}
+.cc{white-space:nowrap;overflow-wrap:normal}
+.st{color:var(--star)}
+#msg{margin:14px 2px;color:var(--mut);font-size:14px}
 @media (max-width:600px){
-  body{padding:6px;font-size:13px}
-  h1{font-size:18px;line-height:1.2;margin-bottom:5px}
-  p.s{font-size:12px;line-height:1.3;margin-bottom:10px}
-  .tabs{gap:5px;margin-bottom:9px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
-  .tabs button{flex:0 0 auto;padding:7px 10px;font-size:13px;min-height:34px}
-  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0;border-radius:8px}
-  table{min-width:0;width:100%;table-layout:fixed}
-  th,td{padding:4px 1px;font-size:10px;white-space:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual;vertical-align:middle}
-  th{font-size:9px;line-height:1.15;white-space:nowrap}
-  th:first-child,td.n{width:13%;white-space:nowrap;overflow-wrap:normal;line-height:1.15;padding-left:4px}
-  td.p{line-height:1.15;text-align:center}
-  td.cap{font-weight:800}
+  body{padding:14px 8px 28px}
+  header{margin-bottom:12px;padding:0 4px}
+  p.s{font-size:12.5px;line-height:1.35}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -8px 10px;padding:0 8px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;padding:8px 14px;min-height:36px}
+  .wrap{padding:3px;border-radius:14px}
+  table{table-layout:fixed;border-spacing:2px;min-width:0}
+  th{font-size:9px;padding:6px 0}
+  th:first-child{padding-left:4px}
+  th:first-child,td.n{width:13%}
+  td.n{font-size:10.5px;padding:0 0 0 4px;line-height:1.15}
+  td.p{font-size:10px;padding:6px 1px;border-left-width:2px;white-space:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual;line-height:1.15;border-radius:6px}
+  td.cap{font-weight:750}
 }
 @media (max-width:380px){
-  body{padding:8px}
-  th,td{padding:5px 2px;font-size:9.5px}
   th{font-size:8.5px}
+  td.p{font-size:9.5px}
 }
+@media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
 </style>
 </head>
 <body>
-<h1 id="ttl"></h1>
-<p class="s" id="info"></p>
-<div class="tabs" id="tabs"></div>
-<div class="wrap"><table id="t"></table></div>
-<div id="msg">Laster …</div>
+<header>
+  <h1 id="ttl"></h1>
+  <p class="s" id="info"></p>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="wrap"><table id="t"></table></div>
+  <div id="msg">Laster …</div>
+</main>
 <script>
 // ====== Endre disse tre linjene ======
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSKz-LNQMVle5aGPz95NhhWKfthJAK1XU94SpKQAhwN58_lgGUxPiHd1sPwUaomqS64jYg1dEIHebXw/pub?gid=0&single=true&output=csv";
@@ -90,12 +120,7 @@ function build(rows){
   return [...map].map(([name,teams])=>({name,teams}));
 }
 
-const PAL=["#e6194b","#3cb44b","#ffe119","#4363d8","#f58231","#911eb4","#46f0f0","#f032e6","#bcf60c","#fabebe","#008080","#e6beff","#9a6324","#fffac8","#800000","#aaffc3","#808000","#ffd8b1","#000075","#808080"];
-function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")};return "#"+f(0)+f(8)+f(4)}
-function textOn(hex){
-  const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));
-  return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])>0.4?"#111":"#fff";
-}
+// Orddeling på stavelser (skjulte delepunkter)
 const VOW=/[aeiouyæøåäöüéèêáàíóúëïâîôû]/i;
 function syl(w){
   const n=w.length, brk=new Set();
@@ -125,14 +150,17 @@ function fill(td,n,cap){
   td.appendChild(document.createTextNode(name));
   if(m||cap){
     const s=document.createElement("span"); s.className="cc";
-    s.textContent=(m?" "+m[2]:"")+(cap?"\u00A0★":"");
+    if(m) s.appendChild(document.createTextNode(" "+m[2]));
+    if(cap){ const st=document.createElement("span"); st.className="st"; st.textContent="\u00A0★"; s.appendChild(st) }
     td.appendChild(s);
   }
 }
-function colors(cnt){
-  const shared=Object.keys(cnt).filter(n=>cnt[n]>1).sort(), col={};
-  shared.forEach((n,i)=>{ col[n]=i<PAL.length?PAL[i]:hslHex(Math.round((i*137.508)%360),70,60) });
-  return col;
+
+// Hver delte spiller får egen fargetone (gyllent snitt gir jevn fordeling)
+function tones(cnt){
+  const shared=Object.keys(cnt).filter(n=>cnt[n]>1).sort(), map={};
+  shared.forEach((n,i)=>{ map[n]={h:Math.round((i*137.508+25)%360), v:i%3} });
+  return map;
 }
 
 function render(){
@@ -146,16 +174,17 @@ function render(){
   const R=ROUNDS[cur]; if(!R) return;
   const cnt={};
   R.teams.forEach(([_,p])=>new Set(p.map(x=>x.replace("*","").trim()).filter(Boolean)).forEach(n=>cnt[n]=(cnt[n]||0)+1));
-  const col=colors(cnt);
+  const tone=tones(cnt);
   const hr=t.insertRow();
-  [R.name,...POS].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
+  ["Lag",...POS].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
   R.teams.forEach(([team,picks])=>{
     const tr=t.insertRow(), nt=tr.insertCell(); nt.className="n"; nt.textContent=team.replace(/\//g,"/\u200B");
     picks.forEach(x=>{
       const cap=x.endsWith("*"), n=x.replace("*","").trim(), td=tr.insertCell();
-      td.className="p"+(cap?" cap":"");
-      if(col[n]){ td.style.background=col[n]; td.style.color=textOn(col[n]) }
-      fill(td,n.trim(),cap);
+      const tn=tone[n];
+      td.className="p"+(cap?" cap":"")+(tn?" s":"");
+      if(tn){ td.style.setProperty("--h",tn.h); td.style.setProperty("--v",tn.v) }
+      fill(td,n,cap);
     });
   });
 }
@@ -165,7 +194,7 @@ async function load(){
   try{
     const res=await fetch(CSV_URL,{cache:"no-store"});
     if(!res.ok) throw new Error("HTTP "+res.status);
-    const txt=(await res.text()).replace(/^﻿/,"");
+    const txt=(await res.text()).replace(/^\uFEFF/,"");
     if(/^\s*</.test(txt)){ $("msg").textContent="Lenken gir en nettside, ikke CSV. CSV_URL må slutte på output=csv."; return }
     ROUNDS=build(parseCSV(txt));
     if(!ROUNDS.length){ $("msg").textContent="Fant ingen runder. Første linje i dataene: "+txt.split(/\r?\n/)[0].slice(0,80); return }
