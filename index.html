@@ -16,16 +16,55 @@ button{border:1px solid var(--line);background:var(--card);color:var(--fg);paddi
 button.on,button.pri{background:var(--acc);color:var(--acct);border-color:var(--acc)}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .wrap{overflow-x:auto}
-table{border-collapse:collapse;min-width:760px;width:100%}
+table{border-collapse:collapse;width:100%;table-layout:auto}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
 th{background:var(--card);font-size:13px}
 td.n{font-weight:600}
 td.p{color:#111}
 td.cap{font-weight:700}
 td.e{padding:3px;background:var(--card)}
-td.e input{width:130px;font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+td.e input{width:130px;max-width:18vw;font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
 td.e button{padding:2px 7px;margin-left:3px}
-th input{font:inherit;font-weight:600;width:100px;padding:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+th input{font:inherit;font-weight:600;width:100px;max-width:18vw;padding:3px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+@media (max-width:600px){
+  body{padding:10px;font-size:13px}
+  h1{font-size:18px;line-height:1.2;margin-bottom:5px}
+  p.s{font-size:12px;line-height:1.3;margin-bottom:10px}
+  .row{gap:5px;margin-bottom:9px}
+  button{padding:7px 10px;font-size:13px;min-height:34px}
+  .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;border-radius:8px}
+  table{min-width:0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:8px}
+  th,td{padding:6px 4px;font-size:11px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+  th{font-size:10px;line-height:1.15;position:sticky;top:0}
+  th:first-child,td.n{width:30%;min-width:0}
+  th:not(:first-child),td.p{width:auto}
+  td.n{font-size:11px;line-height:1.15}
+  td.p{font-size:11px;line-height:1.15;text-align:center}
+  td.cap{font-weight:800}
+  td.p.cap{font-size:11px}
+  td.e{padding:3px}
+  td.e input{width:100%;max-width:none;box-sizing:border-box;padding:4px 3px;font-size:10px;min-width:0}
+  td.e button{padding:3px 5px;margin-left:1px;font-size:10px;min-height:28px}
+  th input{width:100%;max-width:none;box-sizing:border-box;font-size:10px;padding:3px}
+  #msg{font-size:12px;margin-top:8px}
+
+  /* Make the round selector and controls feel more like a mobile app. */
+  #tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  #tabs button{flex:0 0 auto}
+  #bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #bar button{width:100%}
+
+  /* Keep player cells visually distinct without making the table too tall. */
+  td.p{min-height:34px}
+}
+
+@media (max-width:380px){
+  body{padding:8px}
+  th,td{padding:5px 3px;font-size:10px}
+  th{font-size:9px}
+  td.n,td.p{font-size:10px}
+  button{font-size:12px;padding:6px 8px}
+}
 .hin{width:100%;box-sizing:border-box;font:inherit;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
 #msg{margin:10px 0;color:var(--mut);font-size:13px;min-height:18px}
 </style>
@@ -42,7 +81,7 @@ th input{font:inherit;font-weight:600;width:100px;padding:3px;background:var(--b
 const POS=["Mål","Bag","Bag","Bag","Fløj","Fløj","Streg"];
 const PAL=["#f6b26b","#93c47d","#ffe599","#76d7ea","#c39bd3","#f1948a","#aab7b8","#f8c8dc","#85c1e9","#d7bde2","#a3e4d7","#f9e79f"];
 let ROUNDS=JSON.parse(document.getElementById("data").textContent);
-let cur=ROUNDS.length-1,edit=false,owner=false,delArm=false;
+let cur=ROUNDS.length-1,edit=false,owner=true,delArm=false;
 const $=id=>document.getElementById(id);
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 let TITLE=$("ttl").textContent,INFO=$("info").textContent;const T0=TITLE,I0=INFO;
@@ -110,21 +149,32 @@ function newRound(){
   Object.keys(prev.rows).forEach(w=>rows[w]=POS.map(()=>""));
   ROUNDS.push({name:"Runde "+(ROUNDS.length+1),rows});cur=ROUNDS.length-1;render();
 }
-async function save(){
+function save(){
   msg("Lagrer …");
   try{
-    const art=await claude.use("artifact");
-    if(!art){msg("Lagring er ikke tilgjengelig her.");return}
-    const c=document.documentElement.cloneNode(true);
-    c.querySelector("#data").textContent=JSON.stringify(ROUNDS).replace(/</g,"\\u003c");
-    ["tabs","bar","t","msg"].forEach(id=>c.querySelector("#"+id).textContent="");
-    c.querySelector("#ttl").textContent=TITLE;c.querySelector("#info").textContent=INFO;c.querySelector("title").textContent=TITLE;
-    await art.publish("<!DOCTYPE html>\n"+c.outerHTML);
-  }catch(e){msg("Kunne ikke lagre: "+((e&&e.message)||e))}
+    const payload={rounds:ROUNDS,title:TITLE,info:INFO};
+    localStorage.setItem("fantasy4lyfe-em-manager-2026",JSON.stringify(payload));
+    msg("Lagret på denne enheten ✓");
+  }catch(e){
+    msg("Kunne ikke lagre: "+((e&&e.message)||e));
+  }
 }
 render();
-(async()=>{
-  try{const u=await claude.use("user");if(u&&await u.isOwner()){owner=true;render()}}catch(e){}
+(()=>{
+  try{
+    const raw=localStorage.getItem("fantasy4lyfe-em-manager-2026");
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(saved&&Array.isArray(saved.rounds)){
+        ROUNDS=saved.rounds;
+        TITLE=typeof saved.title==="string"?saved.title:T0;
+        INFO=typeof saved.info==="string"?saved.info:I0;
+        cur=Math.min(cur,Math.max(0,ROUNDS.length-1));
+      }
+    }
+  }catch(e){}
+  owner=true;
+  render();
 })();
 </script>
 
