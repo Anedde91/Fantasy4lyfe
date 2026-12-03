@@ -9,67 +9,119 @@
 :root{
   color-scheme:light dark;
   --bg:#f3f5f8; --surface:#ffffff; --chip:#eef1f5; --fg:#1b2430; --mut:#6a7686; --line:#dde3ea;
-  --acc:#2f5d8a; --acct:#ffffff; --star:#a87b00;
+  --acc:#2f5d8a; --acct:#ffffff; --star:#a87b00; --shadow:rgba(20,30,50,.18);
   --fs:40%; --fl:82%; --bs:42%; --bl:50%; --step:4%;
 }
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#10141a; --surface:#171c24; --chip:#212833; --fg:#e8ecf1; --mut:#8c97a6; --line:#273040;
-    --acc:#7fa6cf; --acct:#10141a; --star:#e2bb55;
+    --acc:#7fa6cf; --acct:#10141a; --star:#e2bb55; --shadow:rgba(0,0,0,.5);
     --fs:28%; --fl:22%; --bs:42%; --bl:60%; --step:3%;
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 20px 40px;font-variant-numeric:tabular-nums}
-header{max-width:1200px;margin:0 auto 18px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 20px 48px;font-variant-numeric:tabular-nums}
+header,main{max-width:1200px;margin:0 auto}
+header{margin-bottom:18px}
 h1{font-size:clamp(20px,4.6vw,28px);line-height:1.15;letter-spacing:-.02em;font-weight:750;margin:0 0 6px}
 p.s{margin:0;color:var(--mut);font-size:14px;max-width:60ch}
-main{max-width:1200px;margin:0 auto}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{border:1px solid var(--line);background:transparent;color:var(--mut);padding:7px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s}
+button{font:inherit;color:inherit}
+button:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--mut);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:550;cursor:pointer;transition:background-color .15s,color .15s}
 .tabs button:hover{color:var(--fg)}
 .tabs button.on{background:var(--acc);color:var(--acct);border-color:var(--acc)}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.seg{display:inline-flex;gap:2px;background:var(--chip);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px var(--shadow)}
+.rull{display:none}
+
+#hlbar{display:flex;align-items:center;gap:10px;min-height:32px;margin:0 2px 8px;color:var(--mut);font-size:13px;line-height:1.35}
+#hlbar b{color:var(--fg);font-weight:650}
+#hlbar button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;flex:0 0 auto}
+
 .wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px}
 table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:auto}
 th{font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding:8px 6px;white-space:nowrap}
 th:first-child{text-align:left;padding-left:10px}
 td{padding:0;vertical-align:middle}
 td.n{font-weight:650;white-space:nowrap;padding:0 14px 0 10px;width:1%}
-td.p{
+
+.chip{
   text-align:center;padding:9px 8px;border-radius:8px;border-left:3px solid transparent;
-  background:var(--chip);white-space:nowrap;line-height:1.2
+  background:var(--chip);line-height:1.2;transition:opacity .15s
 }
-td.p.s{
+td.chip{white-space:nowrap}
+.chip[data-pl]{cursor:pointer}
+.chip.s{
   background:hsl(var(--h) var(--fs) calc(var(--fl) + var(--v) * var(--step)));
   border-left-color:hsl(var(--h) var(--bs) var(--bl));
 }
-td.cap{font-weight:700}
+.chip.cap{font-weight:700}
+.chip.empty{color:var(--mut)}
 .cc{white-space:nowrap;overflow-wrap:normal}
 .st{color:var(--star)}
+.hl-on .chip:not(.match){opacity:.28}
+.chip.match{outline:2px solid var(--acc);outline-offset:-2px}
+
+/* Rull: store navn på én linje, fast lagkolonne */
+.wrap.scroll table{table-layout:auto;width:auto;min-width:100%}
+.wrap.scroll th,.wrap.scroll td{white-space:nowrap}
+.wrap.scroll td.chip{font-size:14px;padding:10px 12px;white-space:nowrap;overflow-wrap:normal}
+.wrap.scroll th:first-child,.wrap.scroll td.n{position:sticky;left:0;z-index:2;background:var(--surface);box-shadow:8px 0 8px -6px var(--shadow)}
+
+/* Lag: ett kort per lag */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px 8px}
+.card h3{margin:0 4px 8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.crow{display:grid;grid-template-columns:46px 1fr;gap:6px;align-items:center;margin-bottom:4px}
+.pos{font-size:11px;font-weight:600;color:var(--mut);padding-left:4px}
+.card .chip{text-align:left;padding:9px 10px;font-size:15px}
+
+/* Mest valgte */
+#top{margin-top:26px}
+#top h2{font-size:16px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
+.tp{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.tp.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tp .sw{width:12px;height:12px;margin-top:4px;border-radius:4px;background:hsl(var(--h) var(--fs) calc(var(--fl) + var(--v) * var(--step)));border-left:3px solid hsl(var(--h) var(--bs) var(--bl))}
+.tp b{font-weight:650}
+.tp small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:1px}
+.tp .n{color:var(--mut);font-size:13px;white-space:nowrap}
+#more{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;margin-top:4px}
 #msg{margin:14px 2px;color:var(--mut);font-size:14px}
+
 @media (max-width:600px){
-  body{padding:14px 8px 28px}
+  body{padding:14px 8px 36px}
   header{margin-bottom:12px;padding:0 4px}
   p.s{font-size:12.5px;line-height:1.35}
   .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -8px 10px;padding:0 8px}
   .tabs::-webkit-scrollbar{display:none}
   .tabs button{flex:0 0 auto;padding:8px 14px;min-height:36px}
+  .rull{display:inline-block}
+  .seg button{padding:7px 14px}
   .wrap{padding:3px;border-radius:14px}
   table{table-layout:fixed;border-spacing:2px;min-width:0}
   th{font-size:9px;padding:6px 0}
   th:first-child{padding-left:4px}
   th:first-child,td.n{width:13%}
   td.n{font-size:10.5px;padding:0 0 0 4px;line-height:1.15}
-  td.p{font-size:10px;padding:6px 1px;border-left-width:2px;white-space:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual;line-height:1.15;border-radius:6px}
-  td.cap{font-weight:750}
+  td.chip{font-size:10px;padding:6px 1px;border-left-width:2px;white-space:normal;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual;line-height:1.15;border-radius:6px}
+  .wrap.scroll table{table-layout:auto;border-spacing:3px}
+  .wrap.scroll th{font-size:11px}
+  .wrap.scroll th:first-child,.wrap.scroll td.n{width:auto;font-size:13px;padding:0 10px 0 6px}
+  .wrap.scroll td.chip{font-size:14px;padding:10px 12px;border-left-width:3px;white-space:nowrap;overflow-wrap:normal;border-radius:8px}
+  .cards{grid-template-columns:1fr}
 }
 @media (max-width:380px){
   th{font-size:8.5px}
-  td.p{font-size:9.5px}
+  td.chip{font-size:9.5px}
 }
-@media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
+@media (prefers-reduced-motion:reduce){.tabs button,.chip{transition:none}}
 </style>
 </head>
 <body>
@@ -79,7 +131,15 @@ td.cap{font-weight:700}
 </header>
 <main>
   <div class="tabs" id="tabs"></div>
-  <div class="wrap"><table id="t"></table></div>
+  <div class="seg" id="views">
+    <button type="button" data-v="table">Tabell</button>
+    <button type="button" data-v="scroll" class="rull">Rull</button>
+    <button type="button" data-v="cards">Lag</button>
+  </div>
+  <div id="hlbar"></div>
+  <div class="wrap" id="wrap"><table id="t"></table></div>
+  <div class="cards" id="cards" hidden></div>
+  <section id="top" hidden></section>
   <div id="msg">Laster …</div>
 </main>
 <script>
@@ -92,8 +152,13 @@ const INFO = "Samme farge = flere har valgt samme spiller. Fet skrift med ★ = 
 const POS = ["Mål","Bag","Bag","Bag","Fløj","Fløj","Streg"];
 const $ = id => document.getElementById(id);
 $("ttl").textContent = TITLE; $("info").textContent = INFO;
-let ROUNDS = [], cur = 0;
+let ROUNDS = [], cur = 0, HL = null, SHOWALL = false, TONE = {};
+const mq = window.matchMedia("(max-width:600px)");
+let VIEW = null;
+try{ VIEW = localStorage.getItem("em-view") }catch(e){}
+if(!["table","scroll","cards"].includes(VIEW)) VIEW = mq.matches ? "cards" : "table";
 
+/* ---------- data ---------- */
 function parseCSV(t){
   const rows=[];let r=[],f="",q=false;
   for(let i=0;i<t.length;i++){
@@ -107,20 +172,18 @@ function parseCSV(t){
   if(f!==""||r.length){ r.push(f); rows.push(r) }
   return rows;
 }
-
 function build(rows){
   const map=new Map();
   rows.slice(1).forEach(r=>{
     const rn=(r[0]||"").trim(), team=(r[1]||"").trim();
     if(!rn||!team) return;
     if(!map.has(rn)) map.set(rn,[]);
-    const picks=POS.map((_,i)=>(r[i+2]||"").trim());
-    map.get(rn).push([team,picks]);
+    map.get(rn).push([team,POS.map((_,i)=>(r[i+2]||"").trim())]);
   });
   return [...map].map(([name,teams])=>({name,teams}));
 }
 
-// Orddeling på stavelser (skjulte delepunkter)
+/* ---------- tekst ---------- */
 const VOW=/[aeiouyæøåäöüéèêáàíóúëïâîôû]/i;
 function syl(w){
   const n=w.length, brk=new Set();
@@ -141,52 +204,162 @@ function syl(w){
   }
   return Array.from(w).map((c,x)=>(brk.has(x)?"\u00AD":"")+c).join("");
 }
-function fill(td,n,cap){
-  td.textContent="";
+function fill(el,n,cap){
+  el.textContent="";
   if(!n) return;
   const m=n.match(/^(.*?)\s*(\([^)]*\))$/);
   let name=m?m[1]:n;
   name=name.replace(/([A-ZÆØÅ])\.\s+/g,"$1.\u00A0").replace(/[A-Za-zÀ-ÿØøÆæÅå]{6,}/g,syl);
-  td.appendChild(document.createTextNode(name));
+  el.appendChild(document.createTextNode(name));
   if(m||cap){
     const s=document.createElement("span"); s.className="cc";
     if(m) s.appendChild(document.createTextNode(" "+m[2]));
     if(cap){ const st=document.createElement("span"); st.className="st"; st.textContent="\u00A0★"; s.appendChild(st) }
-    td.appendChild(s);
+    el.appendChild(s);
   }
 }
+function plain(n){ return n.replace(/\u00AD/g,"") }
 
-// Hver delte spiller får egen fargetone (gyllent snitt gir jevn fordeling)
+/* ---------- farger: hver delte spiller får egen tone ---------- */
 function tones(cnt){
   const shared=Object.keys(cnt).filter(n=>cnt[n]>1).sort(), map={};
   shared.forEach((n,i)=>{ map[n]={h:Math.round((i*137.508+25)%360), v:i%3} });
   return map;
 }
+function paint(el,tn){
+  if(tn){ el.classList.add("s"); el.style.setProperty("--h",tn.h); el.style.setProperty("--v",tn.v) }
+}
+function decorate(el,n,cap,tn,showEmpty){
+  el.className="chip"+(cap?" cap":"");
+  paint(el,tn);
+  if(n){
+    fill(el,n,cap);
+    el.dataset.pl=n; el.tabIndex=0; el.setAttribute("role","button");
+  } else if(showEmpty){ el.classList.add("empty"); el.textContent="–" }
+}
 
-function render(){
-  const tabs=$("tabs"); tabs.textContent="";
-  ROUNDS.forEach((r,i)=>{
-    const b=document.createElement("button");
-    b.textContent=r.name; if(i===cur) b.className="on";
-    b.onclick=()=>{cur=i;render()}; tabs.appendChild(b);
+/* ---------- visning ---------- */
+function effView(){ return (VIEW==="scroll" && !mq.matches) ? "table" : VIEW }
+function applyView(){
+  const v=effView();
+  $("wrap").hidden = v==="cards";
+  $("cards").hidden = v!=="cards";
+  $("wrap").classList.toggle("scroll", v==="scroll");
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+}
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{
+  VIEW=b.dataset.v; try{ localStorage.setItem("em-view",VIEW) }catch(e){}
+  applyView();
+});
+try{ mq.addEventListener("change",applyView) }catch(e){ try{ mq.addListener(applyView) }catch(e2){} }
+
+/* ---------- utheving ---------- */
+function teamsFor(pl){
+  const R=ROUNDS[cur], out=[];
+  if(!R) return out;
+  R.teams.forEach(([team,picks])=>{
+    const hit=picks.find(x=>x.replace("*","").trim()===pl);
+    if(hit) out.push({team,cap:hit.endsWith("*")});
   });
+  return out;
+}
+function applyHL(){
+  document.querySelectorAll(".chip[data-pl]").forEach(c=>c.classList.toggle("match",!!HL&&c.dataset.pl===HL));
+  ["wrap","cards","top"].forEach(id=>$(id).classList.toggle("hl-on",!!HL));
+  document.querySelectorAll(".tp").forEach(b=>b.classList.toggle("on",b.dataset.pl===HL));
+  const bar=$("hlbar"); bar.textContent="";
+  if(!HL){ bar.textContent="Trykk på en spiller for å se hvem andre som har valgt ham."; return }
+  const t=teamsFor(HL);
+  const span=document.createElement("span");
+  const b=document.createElement("b"); b.textContent=plain(HL);
+  span.appendChild(b);
+  span.appendChild(document.createTextNode(" er valgt av "+t.length+(t.length===1?" lag: ":" lag: ")+t.map(x=>x.team+(x.cap?" ★":"")).join(", ")));
+  bar.appendChild(span);
+  const clr=document.createElement("button"); clr.type="button"; clr.textContent="Fjern";
+  clr.onclick=()=>{HL=null;applyHL()};
+  bar.appendChild(clr);
+}
+function toggleHL(pl){ HL=(HL===pl)?null:pl; applyHL() }
+function chipHandler(e){
+  const c=e.target.closest(".chip[data-pl]"); if(c) toggleHL(c.dataset.pl);
+}
+function keyHandler(e){
+  if(e.key!=="Enter"&&e.key!==" ") return;
+  const c=e.target.closest(".chip[data-pl]"); if(c){ e.preventDefault(); toggleHL(c.dataset.pl) }
+}
+["t","cards"].forEach(id=>{ $(id).addEventListener("click",chipHandler); $(id).addEventListener("keydown",keyHandler) });
+
+/* ---------- tegning ---------- */
+function renderTable(R){
   const t=$("t"); t.textContent="";
-  const R=ROUNDS[cur]; if(!R) return;
-  const cnt={};
-  R.teams.forEach(([_,p])=>new Set(p.map(x=>x.replace("*","").trim()).filter(Boolean)).forEach(n=>cnt[n]=(cnt[n]||0)+1));
-  const tone=tones(cnt);
   const hr=t.insertRow();
   ["Lag",...POS].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
   R.teams.forEach(([team,picks])=>{
     const tr=t.insertRow(), nt=tr.insertCell(); nt.className="n"; nt.textContent=team.replace(/\//g,"/\u200B");
     picks.forEach(x=>{
       const cap=x.endsWith("*"), n=x.replace("*","").trim(), td=tr.insertCell();
-      const tn=tone[n];
-      td.className="p"+(cap?" cap":"")+(tn?" s":"");
-      if(tn){ td.style.setProperty("--h",tn.h); td.style.setProperty("--v",tn.v) }
-      fill(td,n,cap);
+      decorate(td,n,cap,TONE[n],false);
     });
   });
+}
+function renderCards(R){
+  const box=$("cards"); box.textContent="";
+  R.teams.forEach(([team,picks])=>{
+    const card=document.createElement("div"); card.className="card";
+    const h=document.createElement("h3"); h.textContent=team; card.appendChild(h);
+    picks.forEach((x,i)=>{
+      const cap=x.endsWith("*"), n=x.replace("*","").trim();
+      const row=document.createElement("div"); row.className="crow";
+      const p=document.createElement("span"); p.className="pos"; p.textContent=POS[i];
+      const c=document.createElement("div");
+      decorate(c,n,cap,TONE[n],true);
+      row.appendChild(p); row.appendChild(c); card.appendChild(row);
+    });
+    box.appendChild(card);
+  });
+}
+function renderTop(R,cnt){
+  const sec=$("top"); sec.textContent="";
+  let list=Object.keys(cnt).filter(n=>cnt[n]>1);
+  list.sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,"nb"));
+  if(!list.length){ sec.hidden=true; return }
+  sec.hidden=false;
+  const h=document.createElement("h2"); h.textContent="Mest valgte"; sec.appendChild(h);
+  const LIMIT=8, shown=SHOWALL?list:list.slice(0,LIMIT);
+  shown.forEach(n=>{
+    const b=document.createElement("button"); b.type="button"; b.className="tp"; b.dataset.pl=n;
+    const sw=document.createElement("span"); sw.className="sw"; const tn=TONE[n];
+    if(tn){ sw.style.setProperty("--h",tn.h); sw.style.setProperty("--v",tn.v) }
+    const mid=document.createElement("span");
+    const nm=document.createElement("b"); nm.textContent=n;
+    const sm=document.createElement("small");
+    sm.textContent=teamsFor(n).map(x=>x.team+(x.cap?" ★":"")).join(", ");
+    mid.appendChild(nm); mid.appendChild(sm);
+    const k=document.createElement("span"); k.className="n"; k.textContent=cnt[n]+" lag";
+    b.appendChild(sw); b.appendChild(mid); b.appendChild(k);
+    b.onclick=()=>toggleHL(n);
+    sec.appendChild(b);
+  });
+  if(list.length>LIMIT){
+    const m=document.createElement("button"); m.type="button"; m.id="more";
+    m.textContent=SHOWALL?"Vis færre":"Vis alle "+list.length;
+    m.onclick=()=>{SHOWALL=!SHOWALL; renderTop(R,cnt); applyHL()};
+    sec.appendChild(m);
+  }
+}
+function render(){
+  const tabs=$("tabs"); tabs.textContent="";
+  ROUNDS.forEach((r,i)=>{
+    const b=document.createElement("button"); b.type="button";
+    b.textContent=r.name; if(i===cur) b.className="on";
+    b.onclick=()=>{cur=i;HL=null;SHOWALL=false;render()}; tabs.appendChild(b);
+  });
+  const R=ROUNDS[cur]; if(!R) return;
+  const cnt={};
+  R.teams.forEach(([_,p])=>new Set(p.map(x=>x.replace("*","").trim()).filter(Boolean)).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+  TONE=tones(cnt);
+  renderTable(R); renderCards(R); renderTop(R,cnt);
+  applyView(); applyHL();
 }
 
 async function load(){
@@ -202,6 +375,7 @@ async function load(){
     cur=last; $("msg").textContent=""; render();
   }catch(e){ $("msg").textContent="Kunne ikke hente data: "+e.message }
 }
+applyView(); applyHL();
 load();
 </script>
 </body>
