@@ -86,12 +86,15 @@ function build(rows){
   return [...map].map(([name,teams])=>({name,teams}));
 }
 
+const PAL=["#e6194b","#3cb44b","#ffe119","#4363d8","#f58231","#911eb4","#46f0f0","#f032e6","#bcf60c","#fabebe","#008080","#e6beff","#9a6324","#fffac8","#800000","#aaffc3","#808000","#ffd8b1","#000075","#808080"];
+function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")};return "#"+f(0)+f(8)+f(4)}
+function textOn(hex){
+  const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+  return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])>0.4?"#111":"#fff";
+}
 function colors(cnt){
   const shared=Object.keys(cnt).filter(n=>cnt[n]>1).sort(), col={};
-  shared.forEach((n,i)=>{
-    const h=Math.round((i*137.508)%360), s=i%2?60:75, l=[70,78,64][i%3];
-    col[n]="hsl("+h+","+s+"%,"+l+"%)";
-  });
+  shared.forEach((n,i)=>{ col[n]=i<PAL.length?PAL[i]:hslHex(Math.round((i*137.508)%360),70,60) });
   return col;
 }
 
@@ -114,7 +117,7 @@ function render(){
     picks.forEach(x=>{
       const cap=x.endsWith("*"), n=x.replace("*","").trim(), td=tr.insertCell();
       td.className="p"+(cap?" cap":"");
-      if(col[n]){ td.style.background=col[n]; td.style.color="#111" }
+      if(col[n]){ td.style.background=col[n]; td.style.color=textOn(col[n]) }
       td.textContent=n+(cap&&n?" ★":"");
     });
   });
