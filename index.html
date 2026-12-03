@@ -94,8 +94,9 @@ function render(){
   ROUNDS.forEach((r,i)=>tabs.appendChild(btn(r.name||"Runde",()=>{cur=i;delArm=false;render()},i===cur?"on":"")));
   const bar=$("bar");bar.textContent="";
   if(owner){
-    if(!edit)bar.appendChild(btn("Rediger",()=>{edit=true;render()}));
-    else{
+    if(!edit){
+      // Editing disabled for the public GitHub Pages version.
+    } else{
       bar.appendChild(btn("Lagre",save,"pri"));
       bar.appendChild(btn("Ny runde",newRound));
       bar.appendChild(btn("Ny deltaker",newTeam));
